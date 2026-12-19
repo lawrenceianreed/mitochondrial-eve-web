@@ -134,6 +134,8 @@
             </select>
           </label>
 
+          <button id="btn-apply-key-mode" type="button" class="btn">Apply Key &amp; Mode to Existing</button>
+
           <label class="field">
             <span>Contour:</span>
             <select id="contour-select">
@@ -151,6 +153,14 @@
               <option value="Octave Above">Octave Above</option>
               <option value="Octave Below">Octave Below</option>
             </select>
+          </label>
+        </div>
+
+        <div class="row row-mt">
+          <label class="field">
+            <span>Non-Scale Note Chance:</span>
+            <span id="non-scale-lbl" class="vol-lbl">0%</span>
+            <input id="non-scale-slider" type="range" min="0" max="100" value="0" class="vol-slider" />
           </label>
         </div>
       </div>
@@ -371,7 +381,7 @@
     <!-- 3. Mitochondrial Eve -->
     <section class="card">
       <div class="card-title">2. Mitochondrial Eve (Click Staff to Place/Select a Note · Shift+Click to Lock)</div>
-      <div id="eve-readout" class="readout">No sequence generated yet. Click "Create Mitochondrial Eve", "Blank Staff", or "Load MIDI".</div>
+      <div id="eve-readout" class="readout">No sequence generated yet. Click "Create Mitochondrial Eve" or "Blank Staff".</div>
       <canvas id="eve-treble-canvas" class="staff-canvas" height="116"></canvas>
       <canvas id="eve-bass-canvas" class="staff-canvas" height="116"></canvas>
     </section>

@@ -223,6 +223,30 @@ function hasParallelFifth(prevNotes, currNotes) {
   return false;
 }
 
+
+function snapNotesToScale(seq, rootName, modeName, nonScaleChancePct = 0) {
+  if (!Array.isArray(seq) || !seq.length) return seq;
+  const pool = buildScalePool(rootName, modeName);
+  const nonScaleProb = Math.max(0, Math.min(1, (Number(nonScaleChancePct) || 0) / 100));
+
+  return seq.map((ev) => {
+    if (ev.locked || !Array.isArray(ev.notes) || !ev.notes.length) {
+      return { ...ev, notes: Array.isArray(ev.notes) ? [...ev.notes] : [] };
+    }
+    const mapped = ev.notes.map((midi) => {
+      if (nonScaleProb > 0 && Math.random() < nonScaleProb) {
+        const shifted = midi + (Math.random() < 0.5 ? -1 : 1);
+        return Math.max(55, Math.min(88, shifted));
+      }
+      return pool.reduce(
+        (best, p) => (Math.abs(p - midi) < Math.abs(best - midi) ? p : best),
+        pool[0]
+      );
+    });
+    return { ...ev, notes: [...new Set(mapped)].sort((a, b) => a - b) };
+  });
+}
+
 function applyHarmonyRules(seq, rootName, modeName) {
   const pool = buildScalePool(rootName, modeName);
   const chordsOn = Boolean(document.getElementById("chords-checkbox")?.checked);
@@ -1627,9 +1651,9 @@ async function toggleMidiRecording() {
         }
         state.eveSeq = rebuilt;
         state.eveBass = buildBassSeq(state.eveSeq, state.root);
-        { const _el = document.getElementById("btn-play"); if (_el) _el.disabled = false; }
-        { const _el = document.getElementById("btn-save-eve-midi"); if (_el) _el.disabled = false; }
-        { const _el = document.getElementById("btn-reproduce-eve"); if (_el) _el.disabled = false; }
+        document.getElementById("btn-play").disabled = false;
+        document.getElementById("btn-save-eve-midi").disabled = false;
+        document.getElementById("btn-reproduce-eve").disabled = false;
         refreshUI();
       }
     };
@@ -1658,18 +1682,18 @@ document.addEventListener("DOMContentLoaded", () => {
     state.forcedSteps = [];
     state.selectedNoteRef = null;
     state.undoStack = [];
-    { const _el = document.getElementById("btn-undo"); if (_el) _el.disabled = true; }
+    document.getElementById("btn-undo").disabled = true;
     const beats = Math.max(2, Number(document.getElementById("beats-input")?.value) || 4);
     const unit = Number(document.getElementById("unit-select")?.value) || 4;
     const measures = Math.max(1, Number(document.getElementById("measures-input")?.value) || 2);
     state.eveSeq = generateMelody(beats, unit, measures, state.root, state.mode);
     state.eveBass = buildBassSeq(state.eveSeq, state.root);
-    { const _el = document.getElementById("btn-play"); if (_el) _el.disabled = false; }
-    { const _el = document.getElementById("btn-save-eve-midi"); if (_el) _el.disabled = false; }
-    { const _el = document.getElementById("btn-reproduce-eve"); if (_el) _el.disabled = false; }
-    { const _el = document.getElementById("btn-apply-motif"); if (_el) _el.disabled = false; }
-    { const _el = document.getElementById("btn-reproduce-selected"); if (_el) _el.disabled = true; }
-    { const _el = document.getElementById("btn-invert-variant"); if (_el) _el.disabled = true; }
+    document.getElementById("btn-play").disabled = false;
+    document.getElementById("btn-save-eve-midi").disabled = false;
+    document.getElementById("btn-reproduce-eve").disabled = false;
+    document.getElementById("btn-apply-motif").disabled = false;
+    document.getElementById("btn-reproduce-selected").disabled = true;
+    document.getElementById("btn-invert-variant").disabled = true;
     const statusEl = document.getElementById("gen-status");
     if (statusEl) statusEl.textContent = "3. Evolutionary Generations (Gen 0 · Ready to reproduce)";
     refreshUI();
@@ -1691,10 +1715,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const count = Math.max(2, Math.round(((beats * (4 / unit)) * measures) / dur));
     state.eveSeq = Array.from({ length: count }, () => ({ notes: [], duration: dur, tag: tagForDuration(dur), locked: false }));
     state.eveBass = buildBassSeq(state.eveSeq, state.root);
-    { const _el = document.getElementById("btn-play"); if (_el) _el.disabled = false; }
-    { const _el = document.getElementById("btn-save-eve-midi"); if (_el) _el.disabled = false; }
-    { const _el = document.getElementById("btn-reproduce-eve"); if (_el) _el.disabled = false; }
-    { const _el = document.getElementById("btn-apply-motif"); if (_el) _el.disabled = false; }
+    document.getElementById("btn-play").disabled = false;
+    document.getElementById("btn-save-eve-midi").disabled = false;
+    document.getElementById("btn-reproduce-eve").disabled = false;
+    document.getElementById("btn-apply-motif").disabled = false;
     refreshUI();
   });
 
@@ -1733,12 +1757,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (bassChk) bassChk.checked = true;
       }
 
-      { const _el = document.getElementById("btn-play"); if (_el) _el.disabled = false; }
-      { const _el = document.getElementById("btn-save-eve-midi"); if (_el) _el.disabled = false; }
-      { const _el = document.getElementById("btn-reproduce-eve"); if (_el) _el.disabled = false; }
-      { const _el = document.getElementById("btn-apply-motif"); if (_el) _el.disabled = false; }
-      { const _el = document.getElementById("btn-reproduce-selected"); if (_el) _el.disabled = true; }
-      { const _el = document.getElementById("btn-invert-variant"); if (_el) _el.disabled = true; }
+      document.getElementById("btn-play").disabled = false;
+      document.getElementById("btn-save-eve-midi").disabled = false;
+      document.getElementById("btn-reproduce-eve").disabled = false;
+      document.getElementById("btn-apply-motif").disabled = false;
+      document.getElementById("btn-reproduce-selected").disabled = true;
+      document.getElementById("btn-invert-variant").disabled = true;
       const statusEl = document.getElementById("gen-status");
       if (statusEl) statusEl.textContent = `3. Evolutionary Generations (Gen 0 · Loaded MIDI: ${file.name} — click Reproduce to evolve)`;
       refreshUI();
@@ -1823,6 +1847,47 @@ document.addEventListener("DOMContentLoaded", () => {
     pushUndo();
     state.eveSeq = applyMotifToSeq(state.eveSeq, state.root, state.mode);
     state.eveBass = buildBassSeq(state.eveSeq, state.root);
+    refreshUI();
+  });
+
+  document.getElementById("non-scale-slider")?.addEventListener("input", (e) => {
+    const lbl = document.getElementById("non-scale-lbl");
+    if (lbl) lbl.textContent = `${e.target.value}%`;
+  });
+
+  document.getElementById("btn-apply-key-mode")?.addEventListener("click", () => {
+    const nextRoot = document.getElementById("root-select")?.value || "C";
+    const nextMode = document.getElementById("mode-select")?.value || "Mixolydian";
+    const nonScalePct = Number(document.getElementById("non-scale-slider")?.value) || 0;
+    const activeVar = state.history[state.activeGenIdx]?.variants?.[state.selectedVarIdx];
+
+    if (!state.eveSeq && !activeVar?.seq) {
+      alert("Create Mitochondrial Eve or load/record a sequence first.");
+      return;
+    }
+
+    pushUndo();
+    state.root = nextRoot;
+    state.mode = nextMode;
+
+    if (Array.isArray(state.eveSeq) && state.eveSeq.length) {
+      state.eveSeq = applyHarmonyRules(
+        snapNotesToScale(state.eveSeq, nextRoot, nextMode, nonScalePct),
+        nextRoot,
+        nextMode
+      );
+      state.eveBass = buildBassSeq(state.eveSeq, nextRoot);
+    }
+
+    if (activeVar && Array.isArray(activeVar.seq) && activeVar.seq.length) {
+      activeVar.seq = applyHarmonyRules(
+        snapNotesToScale(activeVar.seq, nextRoot, nextMode, nonScalePct),
+        nextRoot,
+        nextMode
+      );
+      activeVar.bass = buildBassSeq(activeVar.seq, nextRoot);
+    }
+
     refreshUI();
   });
 
