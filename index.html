@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mitochondrial Eve — Evolutionary Instrument Composer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <!-- 1. Transport & Evolution Controls -->
+    <section class="card">
+      <div class="card-title">1. Transport &amp; Evolution Controls</div>
+      <div class="toolbar">
+        <button id="btn-create-eve" type="button" class="btn btn-primary">Create Mitochondrial Eve</button>
+        <button id="btn-blank-staff" type="button" class="btn">Blank Staff</button>
+        <input id="midi-file-input" type="file" accept=".mid,.midi" style="display:none" />
+        <button id="btn-load-midi" type="button" class="btn">Load MIDI</button>
+        <button id="btn-rec-midi" type="button" class="btn btn-rec">● Record MIDI</button>
+
+        <label class="field">
+          <span>Quantize:</span>
+          <select id="quantize-select">
+            <option value="0.0625">Sixty-Fourth (1/64)</option>
+            <option value="0.125">Thirty-Second (1/32)</option>
+            <option value="0.25" selected>Sixteenth (1/16)</option>
+            <option value="0.5">Eighth (1/8)</option>
+            <option value="1">Quarter (1/4)</option>
+            <option value="2">Half (1/2)</option>
+            <option value="4">Whole (1)</option>
+          </select>
+        </label>
+        <button id="btn-quantize-now" type="button" class="btn">Quantize</button>
+
+        <button id="btn-undo" type="button" class="btn" disabled>↩ Undo</button>
+
+        <label class="check-field">
+          <input id="click-in-checkbox" type="checkbox" />
+          <span>Click-In Mode</span>
+        </label>
+
+        <label class="field">
+          <span>Note Len:</span>
+          <select id="note-len-select">
+            <option value="4">Whole (1)</option>
+            <option value="2">Half (1/2)</option>
+            <option value="1" selected>Quarter (1/4)</option>
+            <option value="0.5">Eighth (1/8)</option>
+            <option value="0.25">Sixteenth (1/16)</option>
+            <option value="0.125">Thirty-Second (1/32)</option>
+            <option value="0.0625">Sixty-Fourth (1/64)</option>
+          </select>
+        </label>
+
+        <button id="btn-play" type="button" class="btn" disabled>▶ Play</button>
+        <button id="btn-stop" type="button" class="btn">■ Stop</button>
+        <button id="btn-save-eve-midi" type="button" class="btn" disabled>Save MIDI</button>
+
+        <label class="field">
+          <span>BPM:</span>
+          <input id="bpm-input" type="number" min="45" max="190" value="96" />
+        </label>
+
+        <label class="field">
+          <span>Mut:</span>
+          <input id="mut-input" type="number" min="1" max="8" value="1" />
+        </label>
+
+        <label class="field">
+          <span>Target:</span>
+          <select id="target-select">
+            <option value="auto">Auto (Random)</option>
+            <option value="__multi__">Select Multiple...</option>
+          </select>
+        </label>
+        <button id="btn-pick-target" type="button" class="btn">Pick...</button>
+
+        <label class="field">
+          <span>Lock:</span>
+          <select id="lock-select">
+            <option value="">None Locked</option>
+            <option value="__multi__">Select Multiple...</option>
+            <option value="__unlock_all__">Unlock All</option>
+          </select>
+        </label>
+        <button id="btn-pick-lock" type="button" class="btn">Lock...</button>
+
+        <button id="btn-reproduce-eve" type="button" class="btn btn-sky spacer-right" disabled>
+          Reproduce from Eve (Gen 1)
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Settings Tabs -->
+    <section class="card tabs-card">
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="harmony">Harmony &amp; Scale</button>
+        <button class="tab-btn" type="button" data-tab="rhythm">Rhythm &amp; Chords</button>
+        <button class="tab-btn" type="button" data-tab="voices">Bass, Click, Volume &amp; Notes</button>
+      </div>
+
+      <div id="tab-harmony" class="tab-panel active">
+        <div class="row">
+          <label class="field">
+            <span>Root Key:</span>
+            <select id="root-select">
+              <option value="C" selected>C</option>
+              <option value="C#">C#</option>
+              <option value="D">D</option>
+              <option value="D#">D#</option>
+              <option value="E">E</option>
+              <option value="F">F</option>
+              <option value="F#">F#</option>
+              <option value="G">G</option>
+              <option value="G#">G#</option>
+              <option value="A">A</option>
+              <option value="A#">A#</option>
+              <option value="B">B</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Mode / Scale:</span>
+            <select id="mode-select">
+              <option value="Mixolydian" selected>Mixolydian</option>
+              <option value="Major (Ionian)">Major (Ionian)</option>
+              <option value="Dorian">Dorian</option>
+              <option value="Phrygian">Phrygian</option>
+              <option value="Lydian">Lydian</option>
+              <option value="Minor (Aeolian)">Minor (Aeolian)</option>
+              <option value="Locrian">Locrian</option>
+              <option value="Major Pentatonic">Major Pentatonic</option>
+              <option value="Minor Pentatonic">Minor Pentatonic</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Contour:</span>
+            <select id="contour-select">
+              <option value="Ascending" selected>Ascending</option>
+              <option value="Descending">Descending</option>
+              <option value="Neutral / Random">Neutral / Random</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Ending:</span>
+            <select id="ending-select">
+              <option value="Same Note" selected>Same Note</option>
+              <option value="Free">Free</option>
+              <option value="Octave Above">Octave Above</option>
+              <option value="Octave Below">Octave Below</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="tab-rhythm" class="tab-panel">
+        <div class="row">
+          <label class="field">
+            <span>Time Sig:</span>
+            <input id="beats-input" type="number" min="2" max="12" value="4" />
+            <span>/</span>
+            <select id="unit-select">
+              <option value="2">2</option>
+              <option value="4" selected>4</option>
+              <option value="8">8</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Measures:</span>
+            <input id="measures-input" type="number" min="1" max="6" value="2" />
+          </label>
+
+          <span class="group-label">Note Values:</span>
+          <label class="check-field"><input type="checkbox" class="rhythm-chk" value="4" /><span>Whole</span></label>
+          <label class="check-field"><input type="checkbox" class="rhythm-chk" value="2" /><span>Half</span></label>
+          <label class="check-field"><input type="checkbox" class="rhythm-chk" value="1" checked /><span>Quarter</span></label>
+          <label class="check-field"><input type="checkbox" class="rhythm-chk" value="0.5" /><span>Eighth</span></label>
+          <label class="check-field"><input type="checkbox" class="rhythm-chk" value="0.25" /><span>Sixteenth</span></label>
+          <label class="check-field"><input type="checkbox" class="rhythm-chk" value="0.125" /><span>Thirty-Second</span></label>
+          <label class="check-field"><input type="checkbox" class="rhythm-chk" value="0.0625" /><span>Sixty-Fourth</span></label>
+        </div>
+
+        <div class="row row-mt">
+          <label class="check-field">
+            <input id="chords-checkbox" type="checkbox" checked />
+            <span>Chords (2+)</span>
+          </label>
+          <label class="check-field">
+            <input id="chords-only-checkbox" type="checkbox" />
+            <span>Chords Only</span>
+          </label>
+          <label class="check-field">
+            <input id="shared-note-checkbox" type="checkbox" />
+            <span>Share ≥1 Note</span>
+          </label>
+          <label class="check-field">
+            <input id="no-p5-checkbox" type="checkbox" />
+            <span>No Parallel 5ths</span>
+          </label>
+
+          <label class="field">
+            <span>Notes:</span>
+            <input id="chord-notes-input" type="number" min="2" max="4" value="3" />
+          </label>
+
+          <label class="field">
+            <span>Inversion:</span>
+            <select id="inversion-select">
+              <option value="Root Position" selected>Root Position</option>
+              <option value="1st Inversion">1st Inversion</option>
+              <option value="2nd Inversion">2nd Inversion</option>
+              <option value="3rd Inversion">3rd Inversion</option>
+              <option value="Random">Random</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Target:</span>
+            <select id="chord-target-select">
+              <option value="all">All Chords</option>
+            </select>
+          </label>
+
+          <button id="btn-invert-eve" type="button" class="btn">Invert Eve</button>
+          <button id="btn-invert-variant" type="button" class="btn" disabled>Invert Variant</button>
+        </div>
+
+        <div class="row row-mt">
+          <label class="check-field">
+            <input id="use-motif-checkbox" type="checkbox" />
+            <span>Use Motif</span>
+          </label>
+
+          <label class="field">
+            <span>Motif Steps:</span>
+            <input id="motif-steps-input" type="number" min="2" max="8" value="4" />
+          </label>
+
+          <label class="field">
+            <span>Development:</span>
+            <select id="motif-dev-select">
+              <option value="Exact Repeat" selected>Exact Repeat</option>
+              <option value="Transpose Up (+2)">Transpose Up (+2)</option>
+              <option value="Transpose Down (-2)">Transpose Down (-2)</option>
+              <option value="Invert Contour">Invert Contour</option>
+              <option value="Retrograde">Retrograde</option>
+              <option value="Mixed Development">Mixed Development</option>
+            </select>
+          </label>
+
+          <button id="btn-apply-motif" type="button" class="btn" disabled>Apply Motif to Eve</button>
+        </div>
+      </div>
+
+      <div id="tab-voices" class="tab-panel">
+        <div class="row">
+          <label class="field">
+            <span>Treble Sound:</span>
+            <select id="treble-inst-select">
+              <option value="Acoustic Piano" selected>Acoustic Piano</option>
+              <option value="Wind Chime">Wind Chime</option>
+              <option value="Electric Rhodes">Electric Rhodes</option>
+              <option value="Warm Pad">Warm Pad</option>
+            </select>
+          </label>
+
+          <label class="check-field">
+            <input id="bass-checkbox" type="checkbox" checked />
+            <span>Include Bassline</span>
+          </label>
+          <label class="check-field">
+            <input id="bass-only-checkbox" type="checkbox" />
+            <span>Bassline Only</span>
+          </label>
+
+          <label class="field">
+            <span>Bass Sound:</span>
+            <select id="bass-inst-select">
+              <option value="Acoustic Bass Piano" selected>Acoustic Bass Piano</option>
+              <option value="Sub Synth Bass">Sub Synth Bass</option>
+              <option value="Plucked Bass">Plucked Bass</option>
+              <option value="Warm Pad">Warm Pad</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Style:</span>
+            <select id="bass-style-select">
+              <option value="Root Drone" selected>Root Drone</option>
+              <option value="Octave Pulse">Octave Pulse</option>
+              <option value="Walking Scale">Walking Scale</option>
+              <option value="Tonal Anchoring">Tonal Anchoring</option>
+            </select>
+          </label>
+
+          <button id="btn-regen-bass" type="button" class="btn">Regenerate Bass</button>
+        </div>
+
+        <div class="row row-mt">
+          <label class="check-field">
+            <input id="click-checkbox" type="checkbox" />
+            <span>Include Click Track</span>
+          </label>
+
+          <label class="field">
+            <span>Click Sound:</span>
+            <select id="click-sound-select">
+              <option value="Woodblock" selected>Woodblock</option>
+              <option value="Metronome Tick">Metronome Tick</option>
+              <option value="Rimshot">Rimshot</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Treble Vol:</span>
+            <span id="treble-vol-lbl" class="vol-lbl">100%</span>
+            <input id="treble-vol-slider" type="range" min="0" max="150" value="100" class="vol-slider" />
+          </label>
+
+          <label class="field">
+            <span>Bass Vol:</span>
+            <span id="bass-vol-lbl" class="vol-lbl">100%</span>
+            <input id="bass-vol-slider" type="range" min="0" max="150" value="100" class="vol-slider" />
+          </label>
+
+          <label class="field">
+            <span>Click Vol:</span>
+            <span id="click-vol-lbl" class="vol-lbl">100%</span>
+            <input id="click-vol-slider" type="range" min="0" max="150" value="100" class="vol-slider" />
+          </label>
+        </div>
+
+        <div class="row row-mt">
+          <span id="selected-note-lbl" class="muted">Selected Note: None</span>
+          <button id="btn-toggle-lock-sel" type="button" class="btn" disabled>🔒 Lock / Unlock</button>
+          <button id="btn-target-sel" type="button" class="btn" disabled>🎯 Target Highlighted</button>
+
+          <label class="field">
+            <span>Spelling:</span>
+            <select id="spelling-select">
+              <option value="sharp" selected>sharp</option>
+              <option value="flat">flat</option>
+            </select>
+          </label>
+
+          <button id="btn-acc-sharp" type="button" class="btn">♯ Sharp</button>
+          <button id="btn-acc-flat" type="button" class="btn">♭ Flat</button>
+          <button id="btn-acc-nat" type="button" class="btn">♮ Natural</button>
+
+          <label class="field">
+            <span>Length:</span>
+            <select id="edit-len-select">
+              <option value="4">Whole (1)</option>
+              <option value="2">Half (1/2)</option>
+              <option value="1" selected>Quarter (1/4)</option>
+              <option value="0.5">Eighth (1/8)</option>
+              <option value="0.25">Sixteenth (1/16)</option>
+              <option value="0.125">Thirty-Second (1/32)</option>
+              <option value="0.0625">Sixty-Fourth (1/64)</option>
+            </select>
+          </label>
+
+          <button id="btn-set-length" type="button" class="btn btn-primary">Set Length</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Mitochondrial Eve -->
+    <section class="card">
+      <div class="card-title">2. Mitochondrial Eve (Click Staff to Place/Select a Note · Shift+Click to Lock)</div>
+      <div id="eve-readout" class="readout">No sequence generated yet. Click "Create Mitochondrial Eve", "Blank Staff", or "Load MIDI".</div>
+      <canvas id="eve-treble-canvas" class="staff-canvas" height="116"></canvas>
+      <canvas id="eve-bass-canvas" class="staff-canvas" height="116"></canvas>
+    </section>
+
+    <!-- 4. Evolutionary Generations -->
+    <section class="card">
+      <div class="gen-header">
+        <div id="gen-status" class="card-title">3. Evolutionary Generations (Gen 0)</div>
+        <button id="btn-reproduce-selected" type="button" class="btn btn-sky" disabled>Reproduce Selected Variant</button>
+      </div>
+
+      <div class="gen-split">
+        <aside id="history-panel" class="history-panel">
+          <div class="muted">No generations yet.</div>
+        </aside>
+
+        <div class="gen-right">
+          <canvas id="tree-canvas" class="tree-canvas" height="106"></canvas>
+          <div id="variant-readout" class="readout">Select a generated variant to inspect its notes and staves.</div>
+          <canvas id="var-treble-canvas" class="staff-canvas" height="116"></canvas>
+          <canvas id="var-bass-canvas" class="staff-canvas" height="116"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
