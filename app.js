@@ -493,7 +493,8 @@ function drawStaff(canvasId, seq, clef, beatsPerBar, options = {}, onCanvasClick
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
   const dpr = window.devicePixelRatio || 1;
-  const cssW = Math.max(240, canvas.clientWidth || 700);
+  const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 0;
+  const cssW = Math.max(240, (canvas.clientWidth || parentW || 700) - 2);
   const cssH = 116;
   canvas.width = Math.round(cssW * dpr);
   canvas.height = Math.round(cssH * dpr);
@@ -725,7 +726,8 @@ function drawBranchTree() {
   const canvas = document.getElementById("tree-canvas");
   if (!canvas) return;
   const dpr = window.devicePixelRatio || 1;
-  const cssW = Math.max(240, canvas.clientWidth || 700);
+  const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 0;
+  const cssW = Math.max(240, (canvas.clientWidth || parentW || 700) - 2);
   const cssH = 106;
   canvas.width = Math.round(cssW * dpr);
   canvas.height = Math.round(cssH * dpr);
